@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#00947f">
+<title>LiquA Üretim</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{
+  --g:#00947f;--g2:#007a69;--g3:#e3f4f1;--y:#f6b70b;--y2:#4a3600;--r:#d63b2f;--slate:#2f4858;
+  --txt:#14231f;--mut:#5f6f6b;--line:#dde7e4;--bg:#f4f8f7;--bar:64px
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+input{-webkit-user-select:text;user-select:text}
+html,body{margin:0;height:100%;overflow:hidden}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--txt);height:100dvh}
+.screen{position:fixed;inset:0;display:none;flex-direction:column}
+.screen.on{display:flex}
+.hidden{display:none!important}
+button{font:inherit;border:0;cursor:pointer;border-radius:16px;font-weight:700}
+button:active{transform:scale(.98)}
+button:disabled{opacity:.4}
+.btn{padding:16px 22px;font-size:18px}
+.btn.big{padding:20px 26px;font-size:22px}
+.btn.huge{padding:26px 64px;font-size:30px;border-radius:22px}
+.btn.primary{background:var(--g);color:#fff}
+.btn.white{background:#fff;color:var(--g2)}
+.btn.amber{background:#ffe9b0;color:#5c4300}
+.btn.dark{background:var(--slate);color:#fff}
+.btn.light{background:#e6eeec;color:var(--txt)}
+.btn.ghostw{background:rgba(255,255,255,.16);color:#fff}
+.btn.danger{background:#fde4e1;color:#8a1f16}
+.link{background:none;color:var(--mut);font-weight:600;font-size:15px;padding:8px;text-decoration:underline}
+
+/* ---------- üst çubuk ---------- */
+.bar{height:var(--bar);flex:none;background:var(--g);color:#fff;display:flex;align-items:center;gap:16px;padding:0 18px;padding-top:env(safe-area-inset-top)}
+.bar-logo{height:34px;flex:none}
+.bar-st{font-size:22px;font-weight:800;white-space:nowrap}
+.bar-ops{flex:1;min-width:0;font-size:16px;opacity:.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar-right{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.dot{width:13px;height:13px;border-radius:50%;background:#7dffb0;box-shadow:0 0 0 2px rgba(255,255,255,.35)}
+.dot.wait{background:#ffd24d}.dot.off{background:#ff6b5e}
+
+/* ---------- giriş ---------- */
+#scr-login{background:var(--g);color:#fff;align-items:center;justify-content:center;text-align:center;gap:18px;padding:24px}
+.login-logo{width:min(46vw,520px);max-height:30vh;object-fit:contain}
+.login-st{font-size:clamp(26px,4.4vh,44px);font-weight:800;margin-top:10px}
+.login-info{font-size:18px;opacity:.92;min-height:24px}
+.login-foot{position:absolute;bottom:18px;left:0;right:0;font-size:16px;opacity:.85;font-variant-numeric:tabular-nums}
+
+/* ---------- operatör seçimi ---------- */
+.ops-body{flex:1;overflow-y:auto;padding:16px 20px}
+.ops-search{width:100%;max-width:560px;font:inherit;font-size:19px;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:#fff;margin-bottom:14px}
+.ops-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.op{background:#fff;border:2px solid var(--line);color:var(--txt);padding:18px 14px;font-size:19px;text-align:left;display:flex;align-items:center;gap:10px;border-radius:16px}
+.op .ck{width:28px;height:28px;border-radius:8px;border:2px solid #b8c9c5;flex:none;display:flex;align-items:center;justify-content:center;font-size:18px;color:#fff}
+.op.sel{border-color:var(--g);background:var(--g3)}
+.op.sel .ck{background:var(--g);border-color:var(--g)}
+.ops-empty{color:var(--mut);font-size:17px;padding:20px 4px}
+.ops-foot{flex:none;display:flex;align-items:center;gap:14px;padding:14px 20px;padding-bottom:calc(14px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line)}
+.ops-sel{flex:1;min-width:0;color:var(--mut);font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ---------- üretim ekranı ---------- */
+.work-body{flex:1;display:flex;min-height:0}
+.status{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:16px;transition:background-color .35s,color .35s;position:relative}
+.status.idle{background:var(--g3);color:var(--g2)}
+.status.run{background:var(--g);color:#fff}
+.status.over{background:var(--y);color:var(--y2)}
+.status.pulse::after{content:"";position:absolute;inset:0;background:#fff;opacity:0;animation:pulse .5s ease-out}
+@keyframes pulse{0%{opacity:.55}100%{opacity:0}}
+.face{width:clamp(70px,15vh,150px);height:clamp(70px,15vh,150px)}
+.face svg{width:100%;height:100%;display:block}
+.timer{font-size:clamp(70px,27vh,300px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-2px;margin-top:6px}
+.status.idle .timer{font-size:clamp(40px,10vh,110px);letter-spacing:0}
+.seq{font-size:clamp(34px,10vh,110px);font-weight:800;line-height:1.05;margin-top:10px;font-variant-numeric:tabular-nums}
+.seq small{font-size:.42em;font-weight:700;opacity:.85;display:block;letter-spacing:.5px}
+.hint{font-size:clamp(16px,2.8vh,26px);font-weight:600;margin-top:12px;opacity:.9}
+.side{width:clamp(250px,28vw,380px);flex:none;background:#fff;border-left:1px solid var(--line);display:flex;flex-direction:column;gap:12px;padding:14px}
+.cam{position:relative;background:#0c1614;border-radius:16px;overflow:hidden;aspect-ratio:4/3;flex:none}
+.cam video{width:100%;height:100%;object-fit:cover;display:block;transform:scaleX(-1)}
+.cam-msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;font-size:15px;line-height:1.35;padding:12px;background:rgba(0,0,0,.55)}
+.cam-msg:empty{display:none}
+.cam-label{text-align:center;color:var(--mut);font-size:15px;font-weight:600;margin-top:-4px}
+.side .grow{flex:1}
+.side .btn{width:100%}
+
+/* ---------- mola ---------- */
+#scr-break{background:var(--slate);color:#fff;align-items:center;justify-content:center;text-align:center;gap:14px;padding:24px}
+.break-title{font-size:clamp(34px,7vh,70px);font-weight:800}
+.break-time{font-size:clamp(70px,20vh,220px);font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+.break-sub{font-size:20px;opacity:.88;max-width:640px}
+#scr-break .row{display:flex;gap:16px;margin-top:16px;flex-wrap:wrap;justify-content:center}
+
+/* ---------- kurulum / yönetici ---------- */
+#scr-setup,#scr-admin{background:var(--bg);overflow-y:auto;align-items:center}
+.card{background:#fff;border-radius:20px;padding:24px;width:min(720px,94vw);margin:24px auto;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.card h1{margin:0 0 6px;font-size:26px}
+.card p{color:var(--mut);margin:0 0 16px;line-height:1.45}
+.setup-logo{height:54px;margin-bottom:12px}
+.fld{display:block;margin:14px 0}
+.fld > span{display:block;font-weight:700;margin-bottom:6px}
+.fld input{width:100%;font:inherit;font-size:19px;padding:13px 14px;border:1px solid #cddad6;border-radius:12px;background:#fff;color:var(--txt)}
+.stgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.stgrid button{background:#eef4f2;color:var(--txt);padding:16px 8px;font-size:17px}
+.stgrid button.sel{background:var(--g);color:#fff}
+.msg{min-height:22px;font-weight:600;margin:10px 0}
+.msg.err{color:var(--r)}.msg.ok{color:var(--g2)}
+.kv{display:flex;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px solid var(--line);font-size:17px}
+.kv b{text-align:right;word-break:break-all}
+.actions{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:16px}
+
+/* ---------- açılır pencereler ---------- */
+.modal{position:fixed;inset:0;background:rgba(10,25,22,.55);display:flex;align-items:center;justify-content:center;z-index:50;padding:20px}
+.dlg{background:#fff;border-radius:20px;padding:24px;width:min(560px,94vw);box-shadow:0 10px 40px rgba(0,0,0,.25)}
+.dlg h2{margin:0 0 10px;font-size:24px}
+.dlg p{margin:0 0 14px;color:var(--mut);font-size:17px;line-height:1.45}
+.dlg .row{display:flex;gap:12px;margin-top:16px}.dlg .row .btn{flex:1}
+.dlg input{width:100%;font:inherit;font-size:20px;padding:14px;border:1px solid #cddad6;border-radius:12px;margin-top:8px}
+.pop{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(760px,92vw);z-index:60;border-radius:24px;padding:28px 30px;text-align:center;box-shadow:0 16px 50px rgba(0,0,0,.35);animation:popin .25s ease-out}
+@keyframes popin{from{transform:translate(-50%,-46%);opacity:0}to{transform:translate(-50%,-50%);opacity:1}}
+.pop .pi{font-size:64px;line-height:1}
+.pop .pt{font-size:clamp(26px,5vh,44px);font-weight:800;margin-top:8px}
+.pop .ps{font-size:clamp(17px,2.6vh,24px);margin-top:10px;line-height:1.4;white-space:pre-line}
+.pop.forgot{background:#c0392b;color:#fff}
+.pop.dup{background:#e8f1fb;color:#123a63;border:3px solid #7fb0e3}
+.pop.info{background:#22312d;color:#fff}
+.pop.err{background:#fde4e1;color:#7a1810;border:3px solid #e48b81}
+.sound-banner{position:fixed;top:calc(var(--bar) + 10px);left:50%;transform:translateX(-50%);background:#22312d;color:#fff;padding:12px 18px;border-radius:999px;z-index:40;font-weight:700;font-size:16px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+
+/* ---------- dik ekran (telefon testi) ---------- */
+@media (orientation:portrait){
+  :root{--bar:58px}
+  .bar{gap:10px;padding:0 12px}.bar-logo{height:26px}.bar-st{font-size:18px}.bar-ops{font-size:13px}.bar-right{font-size:16px}
+  .work-body{flex-direction:column}
+  .side{width:100%;border-left:0;border-top:1px solid var(--line);flex-direction:row;flex-wrap:wrap;align-items:center}
+  .cam{width:36%;aspect-ratio:4/3}
+  .cam-msg{font-size:11px;padding:6px}
+  .side .grow,.cam-label{display:none}
+  .side .btn{flex:1;width:auto;min-width:100px}
+  .side .link{width:100%}
+  .timer{font-size:clamp(64px,22vw,200px)}
+  .seq{font-size:clamp(34px,11vw,90px)}
+  .login-logo{width:72vw}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ KURULUM ============ -->
+<section class="screen" id="scr-setup">
+  <div class="card">
+    <img src="logo-green.png" class="setup-logo" alt="LiquA">
+    <h1>Tablet kurulumu</h1>
+    <p>Bu ekranı sadece yönetici, tableti ilk kurarken kullanır.</p>
+    <label class="fld"><span>Kurulum kodu</span><input id="suCode" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="LQ-XXXX-XXXX"></label>
+    <div class="fld"><span>Bu tablet hangi istasyonda?</span><div class="stgrid" id="suStations"></div></div>
+    <label class="fld"><span>Cihaz adı</span><input id="suDevice" autocomplete="off" maxlength="30"></label>
+    <label class="fld"><span>Yönetici PIN (en az 4 rakam)</span><input id="suPin" type="password" inputmode="numeric" maxlength="8" autocomplete="off"></label>
+    <div class="msg" id="suMsg"></div>
+    <div class="row" style="display:flex;gap:12px">
+      <button class="btn light hidden" id="suCancel" type="button" style="flex:1">Vazgeç</button>
+      <button class="btn primary big" id="suSave" type="button" style="flex:2">Kaydet ve bağlan</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ GİRİŞ ============ -->
+<section class="screen" id="scr-login">
+  <img src="logo-white.png" class="login-logo" id="loginLogo" alt="LiquA" draggable="false">
+  <div class="login-st" id="loginStation"></div>
+  <div class="login-info" id="loginInfo"></div>
+  <button class="btn white huge" id="btnStart" type="button">Üretime başla</button>
+  <div class="login-foot"><span id="loginClock"></span> · <span id="loginNet"></span></div>
+</section>
+
+<!-- ============ OPERATÖR SEÇİMİ ============ -->
+<section class="screen" id="scr-ops">
+  <header class="bar">
+    <button class="btn ghostw" id="opsBack" type="button">← Geri</button>
+    <div class="bar-st" style="font-size:20px">Bu istasyonda kimler çalışıyor?</div>
+  </header>
+  <div class="ops-body">
+    <input class="ops-search" id="opsSearch" placeholder="İsim ara…" autocomplete="off">
+    <div class="ops-list" id="opsList"></div>
+  </div>
+  <footer class="ops-foot">
+    <button class="btn light" id="opsAdd" type="button">+ Yeni kişi</button>
+    <div class="ops-sel" id="opsSel">Kimse seçilmedi</div>
+    <button class="btn primary big" id="opsGo" type="button" disabled>Başla</button>
+  </footer>
+</section>
+
+<!-- ============ ÜRETİM ============ -->
+<section class="screen" id="scr-work">
+  <header class="bar">
+    <img src="logo-white.png" class="bar-logo" id="workLogo" alt="LiquA" draggable="false">
+    <div class="bar-st" id="workStation"></div>
+    <div class="bar-ops" id="workOps"></div>
+    <div class="bar-right"><span class="dot" id="netDot"></span><span id="workClock"></span></div>
+  </header>
+  <div class="work-body">
+    <div class="status idle" id="status">
+      <div class="face" id="face"></div>
+      <div class="timer" id="timer"></div>
+      <div class="seq" id="seq"></div>
+      <div class="hint" id="hint"></div>
+    </div>
+    <aside class="side">
+      <div class="cam"><video id="video" playsinline muted autoplay></video><div class="cam-msg" id="camMsg"></div></div>
+      <div class="cam-label">QR'ı kameraya gösterin</div>
+      <div class="grow"></div>
+      <button class="btn amber big" id="btnBreak" type="button">☕ Mola</button>
+      <button class="btn dark big" id="btnEnd" type="button">Paydos</button>
+      <button class="link" id="btnManual" type="button">QR okunmuyor mu?</button>
+    </aside>
+  </div>
+</section>
+
+<!-- ============ MOLA ============ -->
+<section class="screen" id="scr-break">
+  <div class="break-title">Moladasınız</div>
+  <div class="break-time" id="breakTime">00:00</div>
+  <div class="break-sub">Ürün sayacı durduruldu. Dönünce kaldığı yerden devam eder.</div>
+  <div class="row">
+    <button class="btn white huge" id="btnResume" type="button">Moladan dön</button>
+  </div>
+  <button class="btn ghostw" id="btnEnd2" type="button" style="margin-top:8px">Paydos</button>
+</section>
+
+<!-- ============ YÖNETİCİ ============ -->
+<section class="screen" id="scr-admin">
+  <div class="card">
+    <h1>Yönetici ayarları</h1>
+    <div class="kv"><span>İstasyon</span><b id="adStation"></b></div>
+    <div class="kv"><span>Cihaz adı</span><b id="adDevice"></b></div>
+    <div class="kv"><span>Hedef süre / günlük hedef</span><b id="adTarget"></b></div>
+    <div class="kv"><span>Gönderilmeyi bekleyen</span><b id="adQueue"></b></div>
+    <div class="kv"><span>Son başarılı gönderim</span><b id="adSync"></b></div>
+    <div class="kv"><span>Bağlantı durumu</span><b id="adNet"></b></div>
+    <div class="kv"><span>Saat farkı (tablet / sunucu)</span><b id="adClock"></b></div>
+    <div class="kv"><span>Sürüm</span><b id="adVer"></b></div>
+    <div class="actions">
+      <button class="btn primary" id="adSend" type="button">Şimdi gönder</button>
+      <button class="btn light" id="adPing" type="button">Bağlantıyı test et</button>
+      <button class="btn light" id="adSetup" type="button">Kurulumu değiştir</button>
+      <button class="btn light" id="adCsv" type="button">Bugünün kayıtları (CSV)</button>
+      <button class="btn light" id="adReload" type="button">Uygulamayı yenile</button>
+      <button class="btn danger" id="adClear" type="button">Tabletteki kayıtları temizle</button>
+    </div>
+    <div style="display:flex;justify-content:flex-end;margin-top:18px"><button class="btn dark big" id="adClose" type="button">Kapat</button></div>
+  </div>
+</section>
+
+<!-- ============ PENCERELER ============ -->
+<div class="modal hidden" id="dlgConfirm"><div class="dlg">
+  <h2 id="cfTitle"></h2><p id="cfText"></p>
+  <div class="row"><button class="btn light big" id="cfNo" type="button">Vazgeç</button><button class="btn primary big" id="cfYes" type="button">Evet</button></div>
+</div></div>
+
+<div class="modal hidden" id="dlgPin"><div class="dlg">
+  <h2>Yönetici PIN</h2>
+  <input id="pinInput" type="password" inputmode="numeric" maxlength="8" autocomplete="off">
+  <div class="msg err" id="pinMsg"></div>
+  <div class="row"><button class="btn light big" id="pinNo" type="button">Vazgeç</button><button class="btn primary big" id="pinOk" type="button">Aç</button></div>
+</div></div>
+
+<div class="modal hidden" id="dlgNewOp"><div class="dlg">
+  <h2>Yeni kişi ekle</h2>
+  <label class="fld"><span>Ad</span><input id="noAd" autocomplete="off" maxlength="40"></label>
+  <label class="fld"><span>Soyad</span><input id="noSoyad" autocomplete="off" maxlength="40"></label>
+  <div class="msg err" id="noMsg"></div>
+  <div class="row"><button class="btn light big" id="noNo" type="button">Vazgeç</button><button class="btn primary big" id="noOk" type="button">Ekle</button></div>
+</div></div>
+
+<div class="modal hidden" id="dlgManual"><div class="dlg">
+  <h2>Seri numarasını elle girin</h2>
+  <p>QR okunmuyorsa ürün etiketindeki 17 karakterlik seri numarasını yazın.</p>
+  <input id="manInput" maxlength="17" autocomplete="off" autocapitalize="characters" spellcheck="false" style="font-family:ui-monospace,monospace;letter-spacing:1px;text-transform:uppercase">
+  <div class="msg" id="manMsg">0 / 17</div>
+  <div class="row"><button class="btn light big" id="manNo" type="button">Vazgeç</button><button class="btn primary big" id="manOk" type="button">Kaydet</button></div>
+</div></div>
+
+<div class="pop hidden" id="pop"><div class="pi" id="popIcon"></div><div class="pt" id="popTitle"></div><div class="ps" id="popSub"></div></div>
+<div class="sound-banner hidden" id="soundBanner">🔇 Sesi açmak için ekrana bir kez dokunun</div>
+<canvas id="canvas" class="hidden"></canvas>
+
+<script>
+'use strict';
+// ======================================================================
+//  AYARLAR
+// ======================================================================
+const CONFIG = {
+  SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbzCzK6XNxrRIx8gtuJu8WSwMkWRhImD-kCeszidrjWU8Jht1_x9HcRrRUHI7ybdvmvBhQ/exec',
+  STATION_COUNT: 7,
+  SERIAL_REGEX: /^[A-Z0-9]{17}$/,
+  POLL_MS: 10000,            // sunucudan durum/uyarı sorma aralığı
+  SYNC_MS: 10000,            // bekleyen kayıtları gönderme aralığı
+  PRESENT_GAP_MS: 1500,      // kamerada bu süre görünmeyen kod "yeniden gösterilmiş" sayılır
+  DUP_SILENT_MS: 5000,       // okutulan ürün hemen tekrar görünürse bu süre içinde sessiz kal
+  KEEP_DAYS: 60,
+  JSQR_URL: 'jsQR.js',       // yerleşik QR okuyucusu olmayan tabletler için yedek (uygulamayla birlikte gelir)
+  VERSION: '2.0.0'
+};
+
+// ======================================================================
+//  YARDIMCILAR
+// ======================================================================
+const $ = id => document.getElementById(id);
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+};
+const pad = n => String(n).padStart(2, '0');
+const dayKey = ts => { const d = new Date(ts); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+const today = () => dayKey(Date.now());
+const fmtHM = ts => { const d = new Date(ts); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+const fmtHMS = ts => { const d = new Date(ts); return fmtHM(ts) + ':' + pad(d.getSeconds()); };
+const fmtDate = ts => { const d = new Date(ts); return pad(d.getDate()) + '.' + pad(d.getMonth() + 1) + '.' + d.getFullYear(); };
+function fmtDur(ms) {
+  const s = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+  return h ? h + ':' + pad(m) + ':' + pad(sec) : pad(m) + ':' + pad(sec);
+}
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uuid = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
+  : 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 10);
+function shortName(full) { const p = String(full).trim().split(/\s+/); return p.length > 1 ? p.slice(0, -1).join(' ') + ' ' + p[p.length - 1].charAt(0) + '.' : full; }
+function titleCase(s) { return String(s || '').replace(/\s+/g, ' ').trim().split(' ').map(w => w ? w.charAt(0).toLocaleUpperCase('tr-TR') + w.slice(1) : w).join(' '); }
+
+// ======================================================================
+//  DURUM
+// ======================================================================
+const S = {
+  cfg: LS.get('lq2_cfg', null),               // {code, station, device, pin}
+  session: LS.get('lq2_session', null),       // {id, operators[], start, state:'acik'|'mola', breakStart, lastActivity}
+  current: LS.get('lq2_current', null),       // {serial, seq, start, pausedMs, pauseStart, targetMin, overBeeped}
+  scans: LS.get('lq2_scans', []),             // {id, serial, ts, seq, sync:'bekliyor'|'ok'|'tekrar'|'gecersiz', warning}
+  queue: LS.get('lq2_queue', []),             // gönderilecek olaylar
+  ops: LS.get('lq2_ops', []),                 // [{ad, soyad, full}]
+  lastOps: LS.get('lq2_lastOps', []),         // bu istasyonda son çalışan ekip
+  info: LS.get('lq2_info', { name: null, targetMin: 10, dailyTarget: 0, names: {} }),
+  srv: LS.get('lq2_srv', { day: null, count: 0 }),
+  lastSync: LS.get('lq2_lastSync', null),
+  syncError: null, pollError: null, lastPollOk: null, clockOffset: null,
+  alertSince: Date.now() - 30000, shownAlerts: new Set(),
+  screen: null, sel: new Set()
+};
+function persist() {
+  LS.set('lq2_session', S.session); LS.set('lq2_current', S.current);
+  LS.set('lq2_queue', S.queue); LS.set('lq2_srv', S.srv);
+  const limit = Date.now() - CONFIG.KEEP_DAYS * 86400000;
+  S.scans = S.scans.filter(s => s.ts >= limit || s.sync === 'bekliyor');
+  if (!LS.set('lq2_scans', S.scans)) popup('err', 'Tablet hafızası dolu', 'Yönetici ayarlarından kayıtları temizleyin.');
+}
+const stationName = n => (S.info.names && S.info.names[n]) || ('İstasyon ' + n);
+const myStationName = () => S.info.name || stationName(S.cfg ? S.cfg.station : 0);
+
+// ======================================================================
+//  SES
+// ======================================================================
+let actx = null;
+function initAudio() {
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+  } catch (e) {}
+  setTimeout(updateSoundBanner, 150);
+}
+function audioReady() { return actx && actx.state === 'running'; }
+function tone(freq, start, dur, type, vol) {
+  if (!actx) return;
+  const t = actx.currentTime + start;
+  const o = actx.createOscillator(), g = actx.createGain();
+  o.type = type || 'sine'; o.frequency.value = freq;
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol || 0.3, t + 0.012);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + dur + 0.03);
+}
+const SND = {
+  ok()      { tone(1900, 0, 0.13, 'square', 0.32); },
+  over()    { tone(880, 0, 0.32, 'sine', 0.35); tone(660, 0.34, 0.45, 'sine', 0.35); },
+  dup()     { tone(560, 0, 0.12, 'sine', 0.3); tone(560, 0.18, 0.12, 'sine', 0.3); },
+  forgot()  { [0, 0.75].forEach(o => { tone(1250, o, 0.16, 'square', 0.4); tone(950, o + 0.19, 0.16, 'square', 0.4); tone(650, o + 0.38, 0.26, 'square', 0.4); }); },
+  err()     { tone(300, 0, 0.25, 'square', 0.35); tone(300, 0.32, 0.25, 'square', 0.35); },
+  click()   { tone(1500, 0, 0.05, 'sine', 0.2); }
+};
+function play(name) { try { initAudio(); if (actx) SND[name](); } catch (e) {} }
+function vibrate(p) { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} }
+function updateSoundBanner() {
+  const need = (S.screen === 'work' || S.screen === 'break') && !audioReady();
+  $('soundBanner').classList.toggle('hidden', !need);
+}
+document.addEventListener('pointerdown', () => { if (!audioReady()) initAudio(); }, true);
+
+// ======================================================================
+//  AÇILIR BİLDİRİMLER
+// ======================================================================
+const popQueue = [];
+let popTimer = null, popBusy = false;
+function popup(type, title, sub, ms) {
+  popQueue.push({ type, title, sub, ms: ms || ({ forgot: 8000, dup: 3500, info: 4000, err: 4500 }[type] || 4000) });
+  if (!popBusy) nextPop();
+}
+function nextPop() {
+  const p = popQueue.shift();
+  const el = $('pop');
+  if (!p) { el.classList.add('hidden'); popBusy = false; return; }
+  popBusy = true;
+  el.className = 'pop ' + p.type;
+  $('popIcon').textContent = { forgot: '⚠', dup: 'ℹ', info: '✓', err: '✕' }[p.type] || '';
+  $('popTitle').textContent = p.title;
+  $('popSub').textContent = p.sub || '';
+  clearTimeout(popTimer);
+  popTimer = setTimeout(nextPop, p.ms);
+}
+$('pop').onclick = () => { clearTimeout(popTimer); nextPop(); };
+
+function confirmBox(title, text, yesLabel) {
+  return new Promise(res => {
+    $('cfTitle').textContent = title; $('cfText').textContent = text; $('cfYes').textContent = yesLabel || 'Evet';
+    $('dlgConfirm').classList.remove('hidden');
+    const done = v => { $('dlgConfirm').classList.add('hidden'); $('cfYes').onclick = $('cfNo').onclick = null; res(v); };
+    $('cfYes').onclick = () => done(true); $('cfNo').onclick = () => done(false);
+  });
+}
+
+// ======================================================================
+//  EKRANLAR
+// ======================================================================
+function show(name) {
+  S.screen = name;
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === 'scr-' + name));
+  if (name === 'work' || name === 'break') startCamera(); else stopCamera();
+  render();
+  updateSoundBanner();
+  keepAwake();
+}
+function render() {
+  if (!S.cfg) return;
+  const st = myStationName();
+  $('loginStation').textContent = st;
+  $('workStation').textContent = st;
+  $('workOps').textContent = S.session ? '👥 ' + S.session.operators.map(shortName).join(', ') : '';
+  renderNet(); renderClock();
+  if (S.screen === 'work') renderStatus();
+  if (S.screen === 'break') renderBreak();
+  if (S.screen === 'admin') renderAdmin();
+}
+function renderClock() {
+  const t = fmtHM(Date.now());
+  $('workClock').textContent = t; $('loginClock').textContent = t;
+}
+function netState() {
+  if (!navigator.onLine) return 'off';
+  if (S.queue.length && S.syncError) return 'off';
+  if (S.pollError && !S.queue.length) return 'off';
+  if (S.queue.length) return 'wait';
+  return 'ok';
+}
+function renderNet() {
+  const n = netState();
+  $('netDot').className = 'dot' + (n === 'ok' ? '' : ' ' + n);
+  $('loginNet').textContent = n === 'ok' ? 'Bağlı' : (n === 'wait' ? S.queue.length + ' kayıt gönderiliyor' : 'Bağlantı yok' + (S.queue.length ? ' · ' + S.queue.length + ' kayıt bekliyor' : ''));
+}
+
+// ---------- sayaç ----------
+function todayCountKnown() {
+  const t = today();
+  const srv = S.srv.day === t ? S.srv.count : 0;
+  const pend = S.scans.filter(s => s.sync === 'bekliyor' && dayKey(s.ts) === t).length;
+  const local = S.scans.filter(s => dayKey(s.ts) === t && s.sync !== 'tekrar' && s.sync !== 'gecersiz').length;
+  return Math.max(srv + pend, local);
+}
+function productElapsed(c, now) {
+  return now - c.start - (c.pausedMs || 0) - (c.pauseStart ? now - c.pauseStart : 0);
+}
+const FACE_SMILE = '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="none" stroke="currentColor" stroke-width="7"/><circle cx="35" cy="40" r="6" fill="currentColor"/><circle cx="65" cy="40" r="6" fill="currentColor"/><path d="M30 60 Q50 80 70 60" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"/></svg>';
+const FACE_FLAT = '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="none" stroke="currentColor" stroke-width="7"/><circle cx="35" cy="40" r="6" fill="currentColor"/><circle cx="65" cy="40" r="6" fill="currentColor"/><path d="M32 66 L68 66" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"/></svg>';
+let lastFace = '';
+function setFace(html) { if (html !== lastFace) { $('face').innerHTML = html; lastFace = html; } }
+function renderStatus() {
+  const el = $('status'), now = Date.now();
+  const goal = S.info.dailyTarget || 0;
+  const c = S.current && dayKey(S.current.start) === today() ? S.current : null;
+  if (!c) {
+    el.classList.remove('run', 'over'); el.classList.add('idle');
+    setFace('');
+    $('face').classList.add('hidden');
+    $('timer').textContent = 'QR okutun';
+    const n = todayCountKnown();
+    $('seq').innerHTML = '<small>BUGÜN</small>' + n + (goal ? ' / ' + goal : '');
+    $('hint').textContent = 'Ürünün QR kodunu kameraya gösterin';
+    return;
+  }
+  $('face').classList.remove('hidden');
+  const elapsed = productElapsed(c, now);
+  const targetMs = (c.targetMin || 0) * 60000;
+  $('seq').innerHTML = '<small>BUGÜNÜN ÜRÜNÜ</small>' + c.seq + (goal ? ' / ' + goal : '');
+  if (!targetMs) {
+    el.className = 'status run' + (el.classList.contains('pulse') ? ' pulse' : '');
+    setFace(FACE_SMILE); $('timer').textContent = fmtDur(elapsed); $('hint').textContent = 'Geçen süre';
+    return;
+  }
+  const remaining = targetMs - elapsed;
+  if (remaining >= 0) {
+    el.classList.remove('idle', 'over'); el.classList.add('run');
+    setFace(FACE_SMILE);
+    $('timer').textContent = fmtDur(remaining + 999);
+    $('hint').textContent = 'Hedef süreden kalan';
+  } else {
+    el.classList.remove('idle', 'run'); el.classList.add('over');
+    setFace(FACE_FLAT);
+    $('timer').textContent = '+' + fmtDur(-remaining);
+    $('hint').textContent = 'Hedef süre aşıldı';
+    if (!c.overBeeped) { c.overBeeped = true; persist(); if (S.screen === 'work') { play('over'); vibrate(200); } }
+  }
+}
+function pulseStatus() {
+  const el = $('status');
+  el.classList.remove('pulse'); void el.offsetWidth; el.classList.add('pulse');
+  setTimeout(() => el.classList.remove('pulse'), 600);
+}
+function renderBreak() {
+  if (!S.session || !S.session.breakStart) return;
+  $('breakTime').textContent = fmtDur(Date.now() - S.session.breakStart);
+}
+
+// ======================================================================
+//  OTURUM
+// ======================================================================
+function enqueue(ev) {
+  ev.id = ev.id || uuid();
+  ev.station = S.cfg.station;
+  S.queue.push(ev);
+  persist();
+  setTimeout(syncNow, 50);
+  return ev;
+}
+function startSession(names) {
+  const now = Date.now();
+  S.session = { id: uuid(), operators: names, start: now, state: 'acik', breakStart: null, lastActivity: now };
+  S.current = null;
+  S.lastOps = names; LS.set('lq2_lastOps', names);
+  enqueue({ type: 'session', action: 'BASLA', ts: now, operators: names.join(', '), sessionId: S.session.id });
+  show('work');
+  play('ok');
+}
+function startBreak() {
+  if (!S.session || S.session.state === 'mola') return;
+  const now = Date.now();
+  S.session.state = 'mola'; S.session.breakStart = now; S.session.lastActivity = now;
+  if (S.current && !S.current.pauseStart) S.current.pauseStart = now;
+  enqueue({ type: 'session', action: 'MOLA', ts: now, operators: S.session.operators.join(', '), sessionId: S.session.id });
+  show('break');
+}
+function endBreak() {
+  if (!S.session || S.session.state !== 'mola') return;
+  const now = Date.now();
+  S.session.state = 'acik'; S.session.breakStart = null; S.session.lastActivity = now;
+  if (S.current && S.current.pauseStart) { S.current.pausedMs = (S.current.pausedMs || 0) + (now - S.current.pauseStart); S.current.pauseStart = null; }
+  enqueue({ type: 'session', action: 'MOLA_BITTI', ts: now, operators: S.session.operators.join(', '), sessionId: S.session.id });
+  show('work');
+}
+function endSession(auto, msg) {
+  if (!S.session) return;
+  if (!auto) enqueue({ type: 'session', action: 'PAYDOS', ts: Date.now(), operators: S.session.operators.join(', '), sessionId: S.session.id });
+  S.session = null; S.current = null;
+  persist();
+  $('loginInfo').textContent = msg || '';
+  show('login');
+  setTimeout(() => { if (S.screen === 'login') $('loginInfo').textContent = ''; }, 15000);
+}
+async function askPaydos() {
+  const ok = await confirmBox('Paydos yapılsın mı?', 'Bu istasyondaki bugünkü çalışma kapatılacak. Yarın sabah "Üretime başla" ile yeniden açılır.', 'Evet, paydos');
+  if (ok) endSession(false, 'İyi akşamlar! Çalışma kapatıldı.');
+}
+
+// ======================================================================
+//  OKUMA
+// ======================================================================
+let camSeen = { code: null, t: 0 };
+let lastDupWarn = { code: null, t: 0 };
+
+function onCode(raw, source) {
+  const code = String(raw || '').trim().toUpperCase();
+  if (!code) return;
+  const now = Date.now();
+  if (source === 'camera') {
+    const samePresentation = code === camSeen.code && now - camSeen.t < CONFIG.PRESENT_GAP_MS;
+    camSeen = { code, t: now };
+    if (samePresentation) return;
+  }
+  if (!S.cfg) return;
+  if (!S.session) {
+    if (S.screen === 'login' || S.screen === 'work' || S.screen === 'break') { play('dup'); popup('info', 'Önce "Üretime başla"ya basın', 'Okutma kaydedilmedi.'); }
+    return;
+  }
+  if (!CONFIG.SERIAL_REGEX.test(code)) {
+    play('err'); vibrate([200, 80, 200]);
+    popup('err', 'Bu kod tanınmadı', 'LiquA seri numarası 17 karakter olmalı.\nOkunan: ' + code.slice(0, 40));
+    return;
+  }
+  const prev = S.scans.find(s => s.serial === code && s.sync !== 'gecersiz');
+  if (prev) {
+    if (S.current && S.current.serial === code && now - S.current.start < CONFIG.DUP_SILENT_MS) return;
+    if (lastDupWarn.code === code && now - lastDupWarn.t < 4000) return;
+    lastDupWarn = { code, t: now };
+    play('dup');
+    popup('dup', 'Bu ürün zaten okutuldu', (prev.seq ? 'Bugünün ' + prev.seq + '. ürünü · ' : '') + (dayKey(prev.ts) === today() ? fmtHM(prev.ts) : fmtDate(prev.ts) + ' ' + fmtHM(prev.ts)));
+    return;
+  }
+  if (S.session.state === 'mola') endBreak();
+  recordScan(code, now);
+}
+function recordScan(serial, now) {
+  const seq = todayCountKnown() + 1;
+  const id = uuid();
+  S.scans.push({ id, serial, ts: now, seq, sync: 'bekliyor' });
+  S.current = { serial, seq, start: now, pausedMs: 0, pauseStart: null, targetMin: S.info.targetMin || 0, overBeeped: false };
+  S.session.lastActivity = now;
+  enqueue({ id, type: 'scan', serial, ts: now, operators: S.session.operators.join(', '), sessionId: S.session.id });
+  play('ok'); vibrate(80);
+  if (S.screen !== 'work') show('work');
+  renderStatus(); pulseStatus();
+}
+
+// ---------- harici okuyucu (klavye gibi çalışan USB/Bluetooth) ----------
+let kbBuf = '', kbLast = 0;
+document.addEventListener('keydown', e => {
+  const tag = (e.target && e.target.tagName) || '';
+  if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+  const now = Date.now();
+  if (now - kbLast > 300) kbBuf = '';
+  kbLast = now;
+  if (e.key === 'Enter' || e.key === 'Tab') {
+    if (kbBuf.length >= 3) { e.preventDefault(); onCode(kbBuf, 'scanner'); }
+    kbBuf = ''; return;
+  }
+  if (e.key && e.key.length === 1) kbBuf += e.key;
+});
+
+// ---------- kamera ----------
+let stream = null, detector = null, useJsQR = false, scanTimer = null, busy = false;
+const video = $('video'), canvas = $('canvas'), cctx = canvas.getContext('2d', { willReadFrequently: true });
+function camMsg(t) { $('camMsg').textContent = t || ''; }
+function loadJsQR() {
+  return new Promise((resolve, reject) => {
+    if (window.jsQR) return resolve();
+    const s = document.createElement('script');
+    s.src = CONFIG.JSQR_URL; s.onload = () => resolve(); s.onerror = () => reject(new Error('jsQR'));
+    document.head.appendChild(s);
+  });
+}
+async function initDetector() {
+  if (detector || useJsQR) return;
+  if ('BarcodeDetector' in window) {
+    try {
+      const f = await BarcodeDetector.getSupportedFormats();
+      if (f.includes('qr_code')) { detector = new BarcodeDetector({ formats: ['qr_code'] }); return; }
+    } catch (e) {}
+  }
+  await loadJsQR(); useJsQR = true;
+}
+let camStarting = false;
+async function startCamera() {
+  if (stream || camStarting || document.visibilityState !== 'visible') return;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { camMsg('Kamera desteklenmiyor. Harici okuyucu kullanılabilir.'); return; }
+  camStarting = true;
+  camMsg('Kamera açılıyor…');
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+  } catch (e) {
+    stream = null; camStarting = false;
+    camMsg('Kamera açılamadı. Chrome\'da kamera iznini verin, sonra buraya dokunun.');
+    $('camMsg').onclick = () => startCamera();
+    return;
+  }
+  camStarting = false;
+  if (S.screen !== 'work' && S.screen !== 'break') { stopCamera(); return; }
+  video.srcObject = stream;
+  try { await video.play(); } catch (e) {}
+  try { await initDetector(); }
+  catch (e) { camMsg('QR okuyucu yüklenemedi. İnternete bağlanıp uygulamayı yenileyin.'); return; }
+  camMsg('');
+  clearInterval(scanTimer);
+  scanTimer = setInterval(scanTick, 220);
+}
+function stopCamera() {
+  clearInterval(scanTimer); scanTimer = null;
+  if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+  video.srcObject = null;
+}
+async function scanTick() {
+  if (busy || !stream || video.readyState < 2) return;
+  busy = true;
+  try {
+    let value = null;
+    if (detector) {
+      const codes = await detector.detect(video);
+      if (codes && codes.length) value = codes[0].rawValue;
+    } else if (window.jsQR && video.videoWidth) {
+      const w = 640, h = Math.round(video.videoHeight * w / video.videoWidth);
+      canvas.width = w; canvas.height = h;
+      cctx.drawImage(video, 0, 0, w, h);
+      const r = window.jsQR(cctx.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: 'attemptBoth' });
+      if (r) value = r.data;
+    }
+    if (value) onCode(value, 'camera');
+  } catch (e) {}
+  busy = false;
+}
+
+// ======================================================================
+//  SUNUCU
+// ======================================================================
+async function fetchJSON(url, opts, ms) {
+  const ac = new AbortController();
+  const t = setTimeout(() => ac.abort(), ms || 20000);
+  try {
+    const res = await fetch(url, Object.assign({ signal: ac.signal }, opts || {}));
+    return await res.json();
+  } finally { clearTimeout(t); }
+}
+function apiUrl(params) {
+  const q = Object.keys(params).map(k => k + '=' + encodeURIComponent(params[k])).join('&');
+  return CONFIG.SCRIPT_URL + '?' + q;
+}
+const errText = e => (e && e.message === 'yetkisiz') ? 'Kurulum kodu hatalı' : ((e && e.name === 'AbortError') ? 'Zaman aşımı' : ((e && e.message) || 'Bağlantı yok'));
+
+let syncing = false;
+async function syncNow() {
+  if (syncing || !S.cfg || !S.queue.length || !navigator.onLine) { renderNet(); return; }
+  syncing = true;
+  try {
+    while (S.queue.length) {
+      const batch = S.queue.slice(0, 40);
+      const data = await fetchJSON(CONFIG.SCRIPT_URL, {
+        method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ code: S.cfg.code, device: S.cfg.device, events: batch })
+      });
+      if (!data.ok) throw new Error(data.error || 'Sunucu hatası');
+      const byId = {};
+      (data.results || []).forEach(r => { byId[r.id] = r; });
+      const done = new Set();
+      batch.forEach(ev => {
+        const r = byId[ev.id];
+        if (!r) return;
+        done.add(ev.id);
+        if (ev.type !== 'scan') return;
+        const sc = S.scans.find(s => s.id === ev.id);
+        if (!sc) return;
+        if (r.status === 'ok' || r.status === 'kayitli') {
+          sc.sync = 'ok';
+          if (r.warning) sc.warning = r.warning;
+          if (r.seq) {
+            sc.seq = r.seq;
+            if (dayKey(sc.ts) === today()) S.srv = { day: today(), count: Math.max(S.srv.day === today() ? S.srv.count : 0, r.seq) };
+            if (S.current && S.current.serial === sc.serial) S.current.seq = r.seq;
+          }
+        } else if (r.status === 'tekrar') {
+          sc.sync = 'tekrar';
+          if (Date.now() - sc.ts < 15 * 60000) { play('dup'); popup('dup', 'Bu ürün bu istasyonda daha önce kaydedilmiş', 'Bu okutma ikinci kez sayılmadı.'); }
+        } else {
+          sc.sync = 'gecersiz';
+        }
+      });
+      S.queue = S.queue.filter(ev => !done.has(ev.id));
+      persist();
+      if (!done.size) break;
+    }
+    S.lastSync = Date.now(); LS.set('lq2_lastSync', S.lastSync);
+    S.syncError = null;
+  } catch (e) {
+    S.syncError = errText(e);
+  } finally {
+    syncing = false;
+    render();
+  }
+}
+
+let polling = false;
+async function poll() {
+  if (polling || !S.cfg || !navigator.onLine) { renderNet(); return; }
+  polling = true;
+  try {
+    const t0 = Date.now();
+    const data = await fetchJSON(apiUrl({ action: 'durum', code: S.cfg.code, istasyon: S.cfg.station, since: S.alertSince }), null, 15000);
+    if (!data.ok) throw new Error(data.error || 'Sunucu hatası');
+    const t1 = Date.now();
+    S.clockOffset = Math.round((t0 + t1) / 2 - data.serverTime);
+    S.info = {
+      name: data.station.name, targetMin: data.station.targetMin || 0, dailyTarget: data.station.dailyTarget || 0,
+      names: data.names || {}, shift: data.shift || {}
+    };
+    LS.set('lq2_info', S.info);
+    const t = today();
+    S.srv = { day: t, count: Math.max(data.todayCount || 0, S.srv.day === t ? S.srv.count : 0) };
+    if (data.alertsAsOf) S.alertSince = Math.max(S.alertSince, data.alertsAsOf);
+    (data.alerts || []).forEach(a => {
+      const k = a.serial + '|' + a.missed;
+      if (S.shownAlerts.has(k)) return;
+      S.shownAlerts.add(k);
+      if (!S.session) return;
+      play('forgot'); vibrate([300, 120, 300, 120, 300]);
+      popup('forgot', 'Okutmayı unuttunuz!', 'Bir ürün bu istasyonda okutulmadan\nsonraki istasyona (' + stationName(a.reporter) + ') geçti.\nLütfen her ürünü okutmayı unutmayın.');
+    });
+    const ss = data.session;
+    if (S.session && ss && ss.sessionId === S.session.id && ss.state === 'kapali' && ss.closedBy === 'otomatik' && !S.queue.length) {
+      endSession(true, 'Önceki çalışma paydos yapılmadığı için otomatik kapatıldı.');
+    }
+    if (Math.abs(S.clockOffset) > 120000 && !S.clockWarned) {
+      S.clockWarned = true;
+      popup('err', 'Tablet saati yanlış', 'Saat ' + Math.round(Math.abs(S.clockOffset) / 60000) + ' dakika farklı.\nAyarlar → Tarih ve saat → Otomatik seçeneğini açın.', 8000);
+    }
+    S.pollError = null; S.lastPollOk = Date.now();
+  } catch (e) {
+    S.pollError = errText(e);
+  } finally {
+    polling = false;
+    render();
+  }
+}
+async function loadOperators() {
+  if (!S.cfg || !navigator.onLine) return;
+  try {
+    const data = await fetchJSON(apiUrl({ action: 'operatorler', code: S.cfg.code }), null, 15000);
+    if (!data.ok) return;
+    const map = {};
+    (data.operators || []).forEach(o => { map[o.full.toLowerCase()] = o; });
+    S.ops.forEach(o => { if (!map[o.full.toLowerCase()] && o.local) map[o.full.toLowerCase()] = o; });
+    S.ops = Object.values(map).sort((a, b) => a.full.localeCompare(b.full, 'tr'));
+    LS.set('lq2_ops', S.ops);
+    if (S.screen === 'ops') renderOps();
+  } catch (e) {}
+}
+
+// ======================================================================
+//  OPERATÖR SEÇİMİ
+// ======================================================================
+function openOps() {
+  S.sel = new Set(S.lastOps.filter(n => S.ops.some(o => o.full === n)));
+  $('opsSearch').value = '';
+  show('ops');
+  renderOps();
+  loadOperators();
+}
+function renderOps() {
+  const q = $('opsSearch').value.trim().toLocaleLowerCase('tr-TR');
+  const list = S.ops.filter(o => !q || o.full.toLocaleLowerCase('tr-TR').includes(q));
+  $('opsList').innerHTML = list.length
+    ? list.map(o => '<button type="button" class="op' + (S.sel.has(o.full) ? ' sel' : '') + '" data-n="' + esc(o.full) + '"><span class="ck">' + (S.sel.has(o.full) ? '✓' : '') + '</span>' + esc(o.full) + '</button>').join('')
+    : '<div class="ops-empty">' + (S.ops.length ? 'Bu isimde kimse yok. "+ Yeni kişi" ile ekleyebilirsiniz.' : 'Liste henüz boş. "+ Yeni kişi" ile ekleyin.') + '</div>';
+  const n = S.sel.size;
+  $('opsSel').textContent = n ? Array.from(S.sel).join(', ') : 'Kimse seçilmedi';
+  $('opsGo').disabled = !n;
+  $('opsGo').textContent = n ? 'Başla (' + n + ' kişi)' : 'Başla';
+}
+$('opsList').onclick = e => {
+  const b = e.target.closest('.op'); if (!b) return;
+  const n = b.dataset.n;
+  if (S.sel.has(n)) S.sel.delete(n); else S.sel.add(n);
+  renderOps();
+};
+$('opsSearch').oninput = renderOps;
+$('opsBack').onclick = () => show('login');
+$('opsGo').onclick = () => { if (S.sel.size) startSession(Array.from(S.sel)); };
+$('opsAdd').onclick = () => {
+  $('noAd').value = ''; $('noSoyad').value = ''; $('noMsg').textContent = '';
+  $('dlgNewOp').classList.remove('hidden'); setTimeout(() => $('noAd').focus(), 60);
+};
+$('noNo').onclick = () => $('dlgNewOp').classList.add('hidden');
+$('noOk').onclick = () => {
+  const ad = titleCase($('noAd').value), soyad = titleCase($('noSoyad').value);
+  if (!ad || !soyad) { $('noMsg').textContent = 'Ad ve soyad girin.'; return; }
+  const full = ad + ' ' + soyad;
+  if (!S.ops.some(o => o.full.toLowerCase() === full.toLowerCase())) {
+    S.ops.push({ ad, soyad, full, local: true });
+    S.ops.sort((a, b) => a.full.localeCompare(b.full, 'tr'));
+    LS.set('lq2_ops', S.ops);
+    enqueue({ type: 'operator', ad, soyad, ts: Date.now() });
+  }
+  const existing = S.ops.find(o => o.full.toLowerCase() === full.toLowerCase());
+  S.sel.add(existing.full);
+  $('dlgNewOp').classList.add('hidden');
+  renderOps();
+};
+
+// ======================================================================
+//  KURULUM VE YÖNETİCİ
+// ======================================================================
+let suStation = null;
+function openSetup(cancellable) {
+  const c = S.cfg || {};
+  $('suCode').value = c.code || '';
+  $('suDevice').value = c.device || ('Tablet-' + Math.random().toString(36).slice(2, 5).toUpperCase());
+  $('suPin').value = c.pin || '';
+  suStation = c.station || null;
+  $('suMsg').textContent = ''; $('suMsg').className = 'msg';
+  $('suCancel').classList.toggle('hidden', !cancellable);
+  renderSetupStations();
+  show('setup');
+}
+function renderSetupStations() {
+  let h = '';
+  for (let i = 1; i <= CONFIG.STATION_COUNT; i++) h += '<button type="button" data-s="' + i + '"' + (suStation === i ? ' class="sel"' : '') + '>' + i + ' · ' + esc(stationName(i)) + '</button>';
+  $('suStations').innerHTML = h;
+}
+$('suStations').onclick = e => { const b = e.target.closest('button'); if (!b) return; suStation = Number(b.dataset.s); renderSetupStations(); };
+$('suCancel').onclick = () => show('admin');
+$('suSave').onclick = async () => {
+  const code = $('suCode').value.trim().toUpperCase(), device = $('suDevice').value.trim(), pin = $('suPin').value.trim();
+  const msg = $('suMsg');
+  if (!code) { msg.className = 'msg err'; msg.textContent = 'Kurulum kodunu girin.'; return; }
+  if (!suStation) { msg.className = 'msg err'; msg.textContent = 'İstasyon seçin.'; return; }
+  if (!device) { msg.className = 'msg err'; msg.textContent = 'Cihaz adı girin.'; return; }
+  if (!/^\d{4,8}$/.test(pin)) { msg.className = 'msg err'; msg.textContent = 'PIN 4-8 rakam olmalı.'; return; }
+  msg.className = 'msg'; msg.textContent = 'Sunucu kontrol ediliyor…';
+  let offline = false;
+  try {
+    const d = await fetchJSON(apiUrl({ action: 'ping', code }), null, 15000);
+    if (!d.ok) { msg.className = 'msg err'; msg.textContent = d.error === 'yetkisiz' ? 'Kurulum kodu hatalı.' : ('Sunucu hatası: ' + d.error); return; }
+  } catch (e) { offline = true; }
+  const stationChanged = S.cfg && S.cfg.station !== suStation;
+  if (stationChanged && S.session) {
+    const ok = await confirmBox('İstasyon değişiyor', 'Bu tabletteki açık çalışma kapatılacak (paydos).', 'Devam et');
+    if (!ok) return;
+    endSession(false);
+  }
+  S.cfg = { code, station: suStation, device, pin };
+  LS.set('lq2_cfg', S.cfg);
+  if (stationChanged) { S.srv = { day: null, count: 0 }; S.info = { name: null, targetMin: S.info.targetMin, dailyTarget: 0, names: S.info.names }; persist(); LS.set('lq2_info', S.info); S.lastOps = []; LS.set('lq2_lastOps', []); }
+  msg.className = 'msg ok'; msg.textContent = offline ? 'Kaydedildi. Sunucuya şu an ulaşılamadı, bağlantı gelince otomatik denenecek.' : 'Kaydedildi.';
+  await poll(); loadOperators();
+  setTimeout(() => goHome(), offline ? 1800 : 500);
+};
+
+function openPin() {
+  $('pinInput').value = ''; $('pinMsg').textContent = '';
+  $('dlgPin').classList.remove('hidden'); setTimeout(() => $('pinInput').focus(), 60);
+}
+$('pinNo').onclick = () => $('dlgPin').classList.add('hidden');
+$('pinOk').onclick = () => {
+  if ($('pinInput').value === S.cfg.pin) { $('dlgPin').classList.add('hidden'); show('admin'); }
+  else { $('pinMsg').textContent = 'PIN yanlış.'; play('err'); }
+};
+$('pinInput').onkeydown = e => { if (e.key === 'Enter') $('pinOk').click(); };
+function longPress(el, ms, fn) {
+  let t = null;
+  const start = e => { t = setTimeout(() => { t = null; fn(); }, ms); };
+  const cancel = () => { if (t) { clearTimeout(t); t = null; } };
+  el.addEventListener('pointerdown', start);
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => el.addEventListener(ev, cancel));
+  el.addEventListener('contextmenu', e => e.preventDefault());
+}
+longPress($('loginLogo'), 3000, openPin);
+longPress($('workLogo'), 3000, openPin);
+
+function renderAdmin() {
+  const c = S.cfg;
+  $('adStation').textContent = c.station + ' · ' + myStationName();
+  $('adDevice').textContent = c.device;
+  $('adTarget').textContent = (S.info.targetMin || '–') + ' dk / ' + (S.info.dailyTarget || '–') + ' adet';
+  $('adQueue').textContent = S.queue.length;
+  $('adSync').textContent = S.lastSync ? fmtDate(S.lastSync) + ' ' + fmtHMS(S.lastSync) : '–';
+  $('adNet').textContent = !navigator.onLine ? 'İnternet yok' : (S.syncError || S.pollError || 'Normal');
+  $('adClock').textContent = S.clockOffset === null ? '–' : (Math.round(S.clockOffset / 1000) + ' sn');
+  $('adVer').textContent = CONFIG.VERSION;
+}
+$('adClose').onclick = () => goHome();
+$('adSend').onclick = async () => { await syncNow(); await poll(); popup(S.queue.length ? 'err' : 'info', S.queue.length ? 'Gönderilemedi' : 'Gönderildi', S.syncError || ''); };
+$('adPing').onclick = async () => {
+  try { const t0 = Date.now(); const d = await fetchJSON(apiUrl({ action: 'ping', code: S.cfg.code }), null, 15000); if (!d.ok) throw new Error(d.error); popup('info', 'Bağlantı çalışıyor', (Date.now() - t0) + ' ms'); }
+  catch (e) { popup('err', 'Sunucuya ulaşılamadı', errText(e)); }
+};
+$('adSetup').onclick = () => openSetup(true);
+$('adReload').onclick = () => location.reload();
+$('adClear').onclick = async () => {
+  const pend = S.queue.length;
+  const ok = await confirmBox('Tabletteki kayıtlar silinsin mi?', 'Bu tabletin hafızasındaki ' + S.scans.length + ' okutma silinecek (test için).' + (pend ? ' DİKKAT: ' + pend + ' kayıt henüz gönderilmedi, bunlar kaybolur.' : '') + ' Google tablosundaki kayıtlar silinmez.', 'Sil');
+  if (!ok) return;
+  S.scans = []; S.queue = []; S.current = null; S.srv = { day: null, count: 0 }; S.shownAlerts = new Set();
+  persist(); render(); popup('info', 'Temizlendi', '');
+};
+$('adCsv').onclick = () => {
+  const t = today();
+  const list = S.scans.filter(s => dayKey(s.ts) === t).sort((a, b) => a.ts - b.ts);
+  if (!list.length) { popup('info', 'Bugün kayıt yok', ''); return; }
+  const rows = [['Tarih', 'Saat', 'Seri No', 'İstasyon', 'Sıra', 'Durum']].concat(list.map(s => [fmtDate(s.ts), fmtHMS(s.ts), '="' + s.serial + '"', S.cfg.station, s.seq || '', { ok: 'Gönderildi', bekliyor: 'Bekliyor', tekrar: 'Tekrar', gecersiz: 'Geçersiz' }[s.sync] || s.sync]));
+  const csv = '﻿' + rows.map(r => r.join(';')).join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = 'liqua_istasyon' + S.cfg.station + '_' + t + '.csv';
+  document.body.appendChild(a); a.click(); a.remove();
+};
+
+// ======================================================================
+//  BUTONLAR
+// ======================================================================
+$('btnStart').onclick = () => { initAudio(); openOps(); };
+$('btnBreak').onclick = () => startBreak();
+$('btnResume').onclick = () => endBreak();
+$('btnEnd').onclick = askPaydos;
+$('btnEnd2').onclick = askPaydos;
+$('btnManual').onclick = () => {
+  $('manInput').value = ''; $('manMsg').textContent = '0 / 17'; $('manMsg').className = 'msg';
+  $('dlgManual').classList.remove('hidden'); setTimeout(() => $('manInput').focus(), 60);
+};
+$('manInput').oninput = () => { $('manMsg').textContent = $('manInput').value.trim().length + ' / 17'; };
+$('manNo').onclick = () => $('dlgManual').classList.add('hidden');
+$('manOk').onclick = () => {
+  const v = $('manInput').value.trim().toUpperCase();
+  if (!CONFIG.SERIAL_REGEX.test(v)) { $('manMsg').className = 'msg err'; $('manMsg').textContent = '17 karakter (harf/rakam) olmalı.'; return; }
+  $('dlgManual').classList.add('hidden');
+  onCode(v, 'manual');
+};
+$('manInput').onkeydown = e => { if (e.key === 'Enter') $('manOk').click(); };
+
+// ======================================================================
+//  BAŞLANGIÇ
+// ======================================================================
+let wakeLock = null;
+async function keepAwake() {
+  try {
+    if ('wakeLock' in navigator && !wakeLock && document.visibilityState === 'visible') {
+      wakeLock = await navigator.wakeLock.request('screen');
+      wakeLock.addEventListener('release', () => { wakeLock = null; });
+    }
+  } catch (e) {}
+}
+function goHome() {
+  if (!S.cfg) { openSetup(false); return; }
+  if (S.session) show(S.session.state === 'mola' ? 'break' : 'work'); else show('login');
+}
+function staleSessionCheck() {
+  if (!S.session) return;
+  const last = S.session.lastActivity || S.session.start;
+  const hours = (S.info.shift && S.info.shift.autoCloseHours) || 2;
+  if (dayKey(last) !== today() && Date.now() - last > hours * 3600000) {
+    S.session = null; S.current = null; persist();
+    $('loginInfo').textContent = 'Önceki çalışma paydos yapılmadığı için kapatıldı.';
+  }
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') {
+    keepAwake();
+    if (S.screen === 'work' || S.screen === 'break') startCamera();
+    syncNow(); poll();
+  } else {
+    stopCamera();
+  }
+});
+window.addEventListener('online', () => { syncNow(); poll(); });
+window.addEventListener('offline', renderNet);
+setInterval(() => {
+  renderClock();
+  if (S.screen === 'work') renderStatus();
+  if (S.screen === 'break') renderBreak();
+}, 250);
+setInterval(syncNow, CONFIG.SYNC_MS);
+setInterval(() => { if (document.visibilityState === 'visible') poll(); }, CONFIG.POLL_MS);
+setInterval(() => { if (S.screen === 'admin') renderAdmin(); }, 1000);
+if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+
+staleSessionCheck();
+persist();
+goHome();
+if (S.cfg) { syncNow(); poll(); loadOperators(); }
+</script>
+</body>
+</html>
